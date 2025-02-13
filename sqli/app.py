@@ -1,64 +1,77 @@
-from flask import Flask, request, render_template_string
+from flask import Flask, render_template, request, jsonify
 import sqlite3
 import os
 import time
+import random
+import hashlib
 
 app = Flask(__name__)
 DATABASE = 'vuln.db'
 
+# 🚀 Init DB
 def init_db():
     conn = sqlite3.connect(DATABASE)
-    conn.execute('''CREATE TABLE IF NOT EXISTS events 
-                  (id INTEGER PRIMARY KEY, d TEXT, info TEXT)''')  # Obfuscated column names
-    conn.execute("INSERT INTO events (d, info) VALUES ('1970-01-01', 'CTF{Ep0ch_Unl0ck_1970}')")
-    conn.execute("INSERT INTO events (d, info) VALUES ('2000-01-01', 'FAKE{Y2K_FLAG_NOT_REAL}')")  # Decoy flag
-    conn.execute("INSERT INTO events (d, info) VALUES ('1999-12-31', 'Nothing to see here... or is there? 🤔')")
+    cur = conn.cursor()
+    cur.execute('''CREATE TABLE IF NOT EXISTS events 
+                   (id INTEGER PRIMARY KEY, date TEXT, description TEXT)''')
+
+    # 🏛️ Real entry (hidden behind SQLi)
+    cur.execute("INSERT OR IGNORE INTO events (date, description) VALUES ('1970-01-01', 'CTF{Ep0ch_Unl0ck_1970}')")
+
+    # 🎭 Fake entries
+    fake_entries = [
+        ("2000-01-01", "Y2K Bug Crisis Averted"),
+        ("1969-07-20", "Moon Landing Hoax?"),
+        ("1984-06-06", "Skynet goes online."),
+        ("1999-12-31", "The world prepares for Y2K."),
+        ("2024-01-01", "AI becomes self-aware. RUN."),
+        ("1337-01-01", "CTF{N0t_Th3_R3al_0ne}"),  # Fake flag
+    ]
+
+    for entry in fake_entries:
+        cur.execute("INSERT OR IGNORE INTO events (date, description) VALUES (?, ?)", entry)
+
     conn.commit()
     conn.close()
 
-@app.route('/', methods=['GET', 'POST'])
+# 🕵️ Fake WAF system (Logs and Blocks Obvious Attempts)
+def detect_sqli(input_str):
+    sqli_keywords = ["'", "--", ";", "/*", "*/", "union", "select", "insert", "update", "delete", "drop"]
+    for keyword in sqli_keywords:
+        if keyword in input_str.lower():
+            return True
+    return False
+
+@app.route("/", methods=["GET", "POST"])
 def home():
-    if request.method == 'POST':
-        date = request.form.get('date', '1970-01-01')
+    if request.method == "POST":
+        date = request.form.get("date", "")
 
-        # Fake security measures
-        if any(x in date.lower() for x in ['union', 'select', '--', '#', '/*', 'drop', 'insert', 'update']):
-            return "🚨 SQL Injection detected! Try again. This isnt *THAT* easy. 🚨"
+        if detect_sqli(date):
+            return render_template("error.html")  # Fake security alert
 
+        # 🎭 Trick: Fake Hash-Based "Security Layer" (Bypassable)
+        fake_hash = hashlib.md5(date.encode()).hexdigest()[:6]
+        if fake_hash == "1337c0":  # Easter egg for specific input
+            return render_template("debug.html")
+
+        # 🕵️ DB Query (Vulnerable but obfuscated)
         conn = sqlite3.connect(DATABASE)
-        results = conn.execute(f"SELECT * FROM events WHERE d = '{date}'").fetchall()
+        query = f"SELECT * FROM events WHERE date = '{date}'"  # 💀 Vulnerable to SQLi
+        results = conn.execute(query).fetchall()
         conn.close()
 
-        if date.lower() == 'admin':
-            return '''
-            <h1>Welcome, Administrator.</h1>
-            <p>System logs cleared. Self-destruct sequence initiated. 💥</p>
-            <pre>
-            ████████▄  
-            ███   ███  
-            ███   ███  
-            ███   ███  
-            ████████▀  
-            </pre>
-            <p>Just kidding. But no flag for you. 😈</p>
-            '''
+        return render_template("index.html", results=results)
 
-        # Easter egg: Exact time-based trick
-        if date == "1970-01-01" and time.strftime('%S') == "00":
-            return "🕰️ Time-travel successful! The flag is: CTF{Ep0ch_Unl0ck_1970}"
+    return render_template("index.html", results=None)
 
-        return f'Results: {results if results else "No records found. Maybe try a different year?"}'
+@app.route("/hidden-api", methods=["GET"])
+def hidden_api():
+    if request.headers.get("User-Agent") == "LostEpoch/1.0":
+        return jsonify({"hint": "Try looking into the past... at exactly midnight UTC."})
+    return jsonify({"error": "Access Denied"}), 403
 
-    return '''
-    <h2>Museum of Digital Antiquities</h2>
-    <p>Enter a date to look up historical records:</p>
-    <form method="POST">
-        <input type="text" name="date" placeholder="YYYY-MM-DD">
-        <button>Search</button>
-    </form>
-    '''
-
-if __name__ == '__main__':
+if __name__ == "__main__":
     if not os.path.exists(DATABASE):
         init_db()
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    app.run(host="0.0.0.0", port=5000)
