@@ -3,6 +3,7 @@ const app = express();
 const PORT = 3000;
 
 app.use(express.static('public'));
+
 app.get('/', (req, res) => {
     res.send(`
     <!DOCTYPE html>
@@ -25,7 +26,6 @@ app.get('/', (req, res) => {
                     <button type="submit" class="search-button">Search</button>
                 </form>
             </div>
-            <!--Try Curling later... Or should i say.. in the past tense?-->
         </div>
     </body>
     </html>
@@ -53,9 +53,7 @@ app.get('/search', (req, res) => {
                     <h1>No Results Found</h1>
                     <p class="subtitle">Try searching for "Millennium Bug".</p>
                     <a href="/" class="back-link">Go back</a>
-                      <!-- <p style="display:hidden">Curl with heads. Very good for pumping iron.</p>-->
                 </div>
-             
             </div>
         </body>
         </html>
@@ -66,23 +64,61 @@ app.get('/search', (req, res) => {
 app.get('/y2k', (req, res) => {
     const header = req.get('If-Unmodified-Since');
     if (header === 'Fri, 31 Dec 1999 23:59:59 GMT') {
-        // Phase 2: XOR with Rickroll YouTube ID
-        const xorEncode = (str) => {
-            const key = 'dQw4w9WgXcQ'; // YouTube ID
-            return str.split('').map((c, i) => 
-                String.fromCharCode(c.charCodeAt(0) ^ key.charCodeAt(i % key.length))
-            ).join('');
-        };
+        // Base64 YouTube URL
+        const base64YouTube = 'aHR0cHM6Ly93d3cueW91dHViZS5jb20vd2F0Y2g/dj1kUXc0dzlXZ1hjUQ==';
+        
+        // Decode Base64 to get the YouTube URL
+        const decodedURL = Buffer.from(base64YouTube, 'base64').toString('utf-8');
+        
+        // Extract YouTube ID from the URL
+        const youtubeId = decodedURL.split('v=')[1]; // "dQw4w9WgXcQ"
+    
+        // The flag
         const flag = 'CTF{Th3_M1ll3nn1um_Bug_L1v3s}';
-        const encoded = Buffer.from(xorEncode(flag)).toString('hex');
-        const youtubeLink = Buffer.from('https://www.youtube.com/watch?v=dQw4w9WgXcQ').toString('base64');
+    
+        // XOR function
+        const xorStrings = (text, key) => {
+            return text.split('')
+                .map((char, i) => String.fromCharCode(char.charCodeAt(0) ^ key.charCodeAt(i % key.length)))
+                .join('');
+        };
+    
+        // XOR the flag with the YouTube ID
+        const encryptedFlag = xorStrings(flag, youtubeId);
+    
+        // Convert XOR result to Base64 for easy copying
+        const encryptedBase64 = Buffer.from(encryptedFlag, 'utf-8').toString('base64');
+    
+        // Send response
         res.send(`
-            🎉 Progress: Decode this hex → XOR with YouTube ID → ${encoded}
-            <br><br>
-            💡 Hint: Decode this Base64 → ${youtubeLink}
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>Simple XOR Challenge</title>
+            </head>
+            <body>
+                <h1>Simple XOR Challenge</h1>
+                <p>Step 1: Decode this Base64 string to get a YouTube link:</p>
+                <p><code>${base64YouTube}</code></p>
+    
+                <p>Step 2: Extract the YouTube ID from the link.(AFTER WATCHING IT)</p>
+    
+                <p>Step 3: XOR this Base64 string with the YouTube ID:</p>
+                <p><strong>${encryptedBase64}</strong></p>
+    
+                <p>Use <a href="https://gchq.github.io/CyberChef/" target="_blank">CyberChef</a>:</p>
+                <ol>
+                    <li>Paste the Base64 string into "From Base64".</li>
+                    <li>Add "XOR" operation with the YouTube ID as the key.</li>
+                    <li>Get the flag!</li>
+                </ol>
+            </body>
+            </html>
         `);
-    } else {
-        // Calculate countdown server-side
+    }
+     else {
         const countdownDate = new Date('1999-12-31T23:59:59Z').getTime();
         const now = new Date().getTime();
         const distance = countdownDate - now;
@@ -98,7 +134,6 @@ app.get('/y2k', (req, res) => {
             <title>Y2K Crisis</title>
             <link rel="stylesheet" href="/y2k.css">
             <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
-            <!-- Debug: 01010110 01000101 01010110 01001111 (VEVO in binary) -->
         </head>
         <body>
             <div class="glitch-container">
@@ -106,7 +141,7 @@ app.get('/y2k', (req, res) => {
                 <p class="subtitle">Time remaining: <strong id="countdown">${countdown}</strong></p>
                 ${!header ? '<p class="error">Try RFC 7232 headers.</p>' : ''}
                 ${header && header !== 'Fri, 31 Dec 1999 23:59:59 GMT' ? `
-                    <p class="error">Invalid timestamp. 
+                    <p class="error">Invalid timestamp. Try the LAST POSSIBLE SECOND OF Y2K
                         <span style="opacity:0.5">(Hint: Never Gonna ${String.fromCharCode(71, 73, 86, 69)})</span>
                     </p>` : ''}
                 <hr>
@@ -117,8 +152,10 @@ app.get('/y2k', (req, res) => {
                         <li>Your headers: <pre>${JSON.stringify(req.headers, null, 2)}</pre></li>
                     </ul>
                     <p class="hint-small">💡 <em>Need music while solving? Decode: aHR0cHM6Ly93d3cueW91dHViZS5jb20vd2F0Y2g/dj1kUXc0dzlXZ1hjUQ==</em></p>
-                </div>
+                <!--<p>I prefer Bicep curls. Dont forget to do your curls ON TIME. Maybe wait for the last possible second...</p>-->
+                    </div>
             </div>
+            
             <div id="terminal"></div>
             <script>
                 // Live server time updater
@@ -148,32 +185,11 @@ app.get('/y2k', (req, res) => {
                 };
                 typePhrase();
             </script>
+            <p>I like curling unmodified things</p>
         </body>
         </html>
         `);
     }
-});
-
-// Final endpoint
-app.get('/final', (req, res) => {
-    const token = req.query.token;
-    try {
-        const decoded = Buffer.from(token, 'hex').toString('utf-8');
-        const key = 'dQw4w9WgXcQ'.repeat(5); // YouTube video ID
-        const flag = decoded.split('').map((c, i) => 
-            String.fromCharCode(c.charCodeAt(0) ^ key.charCodeAt(i % key.length))
-        ).join('');
-        res.send(flag.includes('CTF{') ? flag : '💣 Invalid token. XOR with the YouTube video ID!');
-    } catch {
-        res.send('💣 Invalid format. Hex decode first!');
-    }
-});
-// Fake 1970 Hint
-app.get('/1970', (req, res) => {
-    res.send(`
-        <h1>CONGRATSSSSS!!!!!!! Flag{ThisIsClearlyFake}!!!!!!!!</h1>
-    <a href="/">Go back</a>
-    `);
 });
 
 app.listen(PORT, () => {
