@@ -2,7 +2,6 @@ from flask import Flask, render_template, request, jsonify
 import sqlite3
 import os
 import hashlib
-
 app = Flask(__name__)
 DATABASE = 'vuln.db'
 
@@ -17,7 +16,7 @@ def init_db():
 
     # ✅ Insert real and fake events
     events = [
-        ("1970-01-01", "CTF{Ep0ch_Unl0ck_1970}"),  # Hidden Flag
+        ("1970-01-01", "CTF{RXAwY2hfVW5sMGNrXzE5NzA=}"),  # Hidden Flag
         ("2000-01-01", "Y2K Bug Crisis Averted"),
         ("1969-07-20", "Moon Landing Hoax?"),
         ("1984-06-06", "Skynet goes online."),
@@ -31,37 +30,64 @@ def init_db():
 
     conn.commit()
     conn.close()
-
-# 🕵️ Fake WAF (Weak but Annoying)
+import re
+import hashlib
 def detect_sqli(input_str):
-    bad_patterns = ["drop", "delete"]  # Allow ' OR '1'='1 and UNION SELECT
-    return any(pattern in input_str.lower() for pattern in bad_patterns)
+    bad_patterns = [
+        r"(\bor\b\s*\d+\s*=\s*\d+)",  # Blocks "OR 1=1", "OR 2=2", etc.
+        r"(--|#|/\*)",  # Blocks SQL comments
+        r"\b(drop|delete|insert|update|alter|create|truncate)\b",  # Blocks DML/DDL
+    ]
+
+    input_lower = input_str.lower()
+    for pattern in bad_patterns:
+        if re.search(pattern, input_lower):
+            return True  # Detected SQLi
+
+    # return False  # Seems safe
+    
+    # # Normalize input
+    # input_lower = input_str.lower().replace(" ", "")
+    
+    # # Check against patterns
+    # for pattern in bad_patterns:
+    #     if re.search(pattern, input_lower, re.IGNORECASE):
+    #         return True  # 🚨 Detected SQLi
+
+    # return False  # ✅ No SQLi detected
+
+# ✂️ Better Sanitization
+def sanitize_input(input_str):
+    """ Removes most dangerous characters to make exploitation harder. """
+    dangerous_chars = ["'", '"', "`", ";", "--", "#", "/*", "*/"]
+    for char in dangerous_chars:
+        input_str = input_str.replace(char, "")
+    return input_str.strip()
 
 @app.route("/", methods=["GET", "POST"])
 def home():
     if request.method == "POST":
-        date = request.form.get("date", "")
+        date = request.form.get("date", "").strip()
+
+        if not date:
+            return render_template("index.html", results=None, query_hidden=None)
 
         if detect_sqli(date):
             return render_template("error.html")  # Fake security alert
 
-        # 🎭 Debug Easter Egg
-        fake_hash = hashlib.md5(date.encode()).hexdigest()[:6]
-        if fake_hash == "1337c0":
-            return render_template("debug.html")
-
-        # 🕵️ **Fix SQL Query**
         conn = sqlite3.connect(DATABASE)
         cur = conn.cursor()
-        
+
         try:
+            # ✅ Blocks "1=1" but allows more creative SQLi
             query = f"SELECT id, date, description FROM events WHERE date = '{date}'"
+
             results = cur.execute(query).fetchall()
         except sqlite3.OperationalError as e:
             results = [("ERROR", "Invalid Query", str(e))]
 
         conn.close()
-        return render_template("index.html", results=results, query_hidden=len(query) * "*")  
+        return render_template("index.html", results=results, query_hidden=len(query) * "*")
 
     return render_template("index.html", results=None, query_hidden=None)
 
@@ -88,4 +114,4 @@ if __name__ == "__main__":
             print("[WARNING] Database is missing tables. Reinitializing...")
             init_db()
 
-    app.run(host="0.0.0.0", port=5000, debug=True, use_reloader=True)
+    app.run(host="0.0.0.0", port=5000)

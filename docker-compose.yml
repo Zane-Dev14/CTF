@@ -6,9 +6,13 @@ services:
     ports:
       - "5000:5000"
     volumes:
-      - ./vuln.db:/app/vuln.db 
+      - ./sqli:/app  # Mount entire folder to sync changes
     environment:
-      FLASK_ENV: development
+      - FLASK_ENV=development
+      - FLASK_APP=app.py
+    working_dir: /app
+    command: ["flask", "run", "--host=0.0.0.0", "--port=5000", "--reload"]
+
 
   cookie:
     build: ./cookie
