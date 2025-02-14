@@ -13,8 +13,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy the rest of the application
 COPY . .
 
-# Expose the application port
-EXPOSE 5000
+# Expose the application port (optional, but useful for documentation)
+EXPOSE 5000  
 
-# Run the app using Gunicorn for production readiness
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "app:app"]
+# Run the app using Gunicorn with a fixed port (to remove `${PORT}`)
+CMD gunicorn --bind 0.0.0.0:$PORT app:app

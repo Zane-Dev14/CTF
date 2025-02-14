@@ -21,7 +21,7 @@ def init_db():
 
     # ✅ Insert real and fake events
     events = [
-        ("1970-01-01", "CTF{RXAwY2hfVW5sMGNrXzE5NzA=}"),  # Hidden Flag
+        ("1970-01-01", "U2hyZXNodGFGRjJ7VGgzX00xbGwzbm4xdW1fQnVnX0wxdjNzfQ=="),  # Hidden Flag
         ("2000-01-01", "Y2K Bug Crisis Averted"),
         ("1969-07-20", "Moon Landing Hoax?"),
         ("1984-06-06", "Skynet goes online."),

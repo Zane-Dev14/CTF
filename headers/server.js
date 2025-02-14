@@ -74,7 +74,7 @@ app.get('/y2k', (req, res) => {
         const youtubeId = decodedURL.split('v=')[1]; // "dQw4w9WgXcQ"
     
         // The flag
-        const flag = 'CTF{Th3_M1ll3nn1um_Bug_L1v3s}';
+        const flag = 'ShreshtaFF2{Th3_M1ll3nn1um_Bug_L1v3s}';
     
         // XOR function
         const xorStrings = (text, key) => {
@@ -139,7 +139,7 @@ app.get('/y2k', (req, res) => {
             <div class="glitch-container">
                 <h1 class="glitch" data-text="Y2K CRISIS">Y2K CRISIS</h1>
                 <p class="subtitle">Time remaining: <strong id="countdown">${countdown}</strong></p>
-                ${!header ? '<p class="error">Try RFC 7232 headers.</p>' : ''}
+                ${!header ? '<p class="error"></p>' : ''}
                 ${header && header !== 'Fri, 31 Dec 1999 23:59:59 GMT' ? `
                     <p class="error">Invalid timestamp. Try the LAST POSSIBLE SECOND OF Y2K
                         <span style="opacity:0.5">(Hint: Never Gonna ${String.fromCharCode(71, 73, 86, 69)})</span>
