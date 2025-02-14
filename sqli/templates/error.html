@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Alert</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <div class="terminal">
+        <h1 class="glitch" data-text="SECURITY ALERT">SECURITY ALERT</h1>
+        <p class="warning">🚨 Suspicious activity detected! 🚨</p>
+        <p>Your request has been flagged as <b>unauthorized</b>.</p>
+        <p>This incident has been logged.</p>
+    
+        <!-- 🔙 Go Back Button -->
+        <button onclick="window.location.href='/'" class="back-btn">🔙 Go Back</button>
+    </div>
+    
+</body>
+</html>

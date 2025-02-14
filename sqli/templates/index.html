@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Lost Epoch</title>
+    <style>
+        body { background: black; color: green; font-family: monospace; }
+        input, button { background: black; color: green; border: 1px solid green; }
+        .query-log { font-size: 12px; color: grey; }
+    </style>
+</head>
+<body>
+    <h1>🕰️ The Lost Epoch Terminal</h1>
+    <p>Enter a date (YYYY-MM-DD) to search historical records.</p>
+
+    <form method="POST">
+        <input type="text" name="date" placeholder="Enter date">
+        <button type="submit">Search</button>
+    </form>
+
+    <div class="query-log">
+        Query Log: <span id="query-hidden">{{ query_hidden }}</span>
+    </div>
+
+    {% if results %}
+        <h2>📜 Query Results:</h2>
+        <ul>
+            {% for row in results %}
+                <li>{{ row[1] }} - {{ row[2] }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <script>
+        console.log("%c💡 SYSTEM LOG:", "color: cyan; font-weight: bold;");
+        console.log("%cWarning: Unauthorized access detected.", "color: red;");
+        console.log("%cHint: Midnight UTC might reveal something...", "color: yellow;");
+    </script>
+</body>
+</html>

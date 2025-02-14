@@ -5,6 +5,10 @@ services:
     build: ./sqli
     ports:
       - "5000:5000"
+    volumes:
+      - ./vuln.db:/app/vuln.db 
+    environment:
+      FLASK_ENV: development
 
   cookie:
     build: ./cookie
