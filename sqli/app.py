@@ -6,12 +6,17 @@ app = Flask(__name__)
 DATABASE = 'vuln.db'
 
 # 🚀 Ensure database initialization
+
 def init_db():
+    """Reinitialize the database by deleting and recreating it."""
+    if os.path.exists(DATABASE):
+        os.remove(DATABASE)  # 💀 Delete old database
+    
     conn = sqlite3.connect(DATABASE)
     cur = conn.cursor()
-    
-    # ✅ Ensure table exists
-    cur.execute('''CREATE TABLE IF NOT EXISTS events 
+
+    # ✅ Recreate the 'events' table
+    cur.execute('''CREATE TABLE events 
                    (id INTEGER PRIMARY KEY, date TEXT, description TEXT)''')
 
     # ✅ Insert real and fake events
@@ -25,11 +30,12 @@ def init_db():
         ("1337-01-01", "CTF{N0t_Th3_R3al_0ne}")  # Fake flag
     ]
 
-    for event in events:
-        cur.execute("INSERT OR IGNORE INTO events (date, description) VALUES (?, ?)", event)
+    cur.executemany("INSERT INTO events (date, description) VALUES (?, ?)", events)
 
     conn.commit()
     conn.close()
+    print("[INFO] Database Reset & Initialized Successfully!")
+
 import re
 import hashlib
 def detect_sqli(input_str):
@@ -77,7 +83,6 @@ def home():
 
         conn = sqlite3.connect(DATABASE)
         cur = conn.cursor()
-
         try:
             # ✅ Blocks "1=1" but allows more creative SQLi
             query = f"SELECT id, date, description FROM events WHERE date = '{date}'"

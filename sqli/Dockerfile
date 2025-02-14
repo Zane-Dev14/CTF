@@ -1,16 +1,23 @@
+# Use official Python 3.9 image
 FROM python:3.9
 
+# Set working directory
 WORKDIR /app
 
+# Copy and install dependencies
 COPY requirements.txt .
-RUN pip install -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
+# Copy application files
 COPY . .
 
-# Set up a script to initialize the database
-RUN echo "#!/bin/bash\npython3 -c 'from app import init_db; init_db()'\nflask run --host=0.0.0.0 --port=5000 --debug" > /app/start.sh
+# Create the startup script properly
+RUN printf '#!/bin/bash\npython3 -c "from app import init_db; init_db()"\nexec python -m flask run --host=0.0.0.0 --port=5000' > /app/start.sh
 RUN chmod +x /app/start.sh
 
-ENV FLASK_ENV=development
+# Set environment variables for production
+ENV FLASK_ENV=production
+ENV FLASK_APP=app.py
 
-CMD ["/app/start.sh"]
+# Use CMD instead of ENTRYPOINT for easier overrides
+CMD ["/bin/bash", "/app/start.sh"]
